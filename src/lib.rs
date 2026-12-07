@@ -98,3 +98,29 @@ pub fn parse_lines(input: &str) -> Result<Vec<Range>, ParseFailure> {
     }
     Ok(ranges)
 }
+
+pub fn merge_ranges(mut ranges: Vec<Range>) -> Vec<Range> {
+    if ranges.is_empty() {
+        return ranges;
+    }
+    ranges.sort_by_key(|range| (range.start, range.end));
+    let mut merged = Vec::with_capacity(ranges.len());
+    let mut current = ranges[0];
+    for next in ranges.into_iter().skip(1) {
+        let touches = next.start <= current.end.saturating_add(1);
+        if touches {
+            if next.end > current.end {
+                current.end = next.end;
+            }
+        } else {
+            merged.push(current);
+            current = next;
+        }
+    }
+    merged.push(current);
+    merged
+}
+
+pub fn parse_and_merge(input: &str) -> Result<Vec<Range>, ParseFailure> {
+    parse_lines(input).map(merge_ranges)
+}
